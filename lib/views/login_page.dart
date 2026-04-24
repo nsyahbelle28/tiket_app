@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dashboard_page.dart';
+import 'register_page.dart';
+import '../services/api_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -11,12 +13,28 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final userC = TextEditingController();
   final passC = TextEditingController();
+  final api = ApiService();
 
-  void login() {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => const DashboardPage()),
-    );
+  void login() async {
+    if (userC.text.isEmpty || passC.text.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Isi username & password")));
+      return;
+    }
+
+    bool res = await api.login(userC.text, passC.text);
+
+    if (res) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const DashboardPage()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Akun tidak ditemukan! Register dulu")),
+      );
+    }
   }
 
   @override
@@ -28,13 +46,13 @@ class _LoginPageState extends State<LoginPage> {
           Container(
             decoration: const BoxDecoration(
               image: DecorationImage(
-                image: AssetImage("assets/bg.jpg"), // 👉 nanti kita tambahin
+                image: AssetImage("assets/bg.jpg"),
                 fit: BoxFit.cover,
               ),
             ),
           ),
 
-          // 🔥 OVERLAY BIAR SOFT
+          // 🔥 OVERLAY
           Container(color: Colors.white.withOpacity(0.7)),
 
           // 💳 LOGIN CARD
@@ -104,7 +122,7 @@ class _LoginPageState extends State<LoginPage> {
 
                   const SizedBox(height: 20),
 
-                  // BUTTON
+                  // BUTTON LOGIN
                   SizedBox(
                     width: double.infinity,
                     height: 45,
@@ -120,6 +138,22 @@ class _LoginPageState extends State<LoginPage> {
                         "LOGIN",
                         style: TextStyle(color: Colors.white),
                       ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // 🔗 KE REGISTER
+                  TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const RegisterPage()),
+                      );
+                    },
+                    child: const Text(
+                      "Belum punya akun? Register",
+                      style: TextStyle(color: Colors.black54),
                     ),
                   ),
                 ],

@@ -19,6 +19,6 @@ class AuthController {
 
   // CEK LOGIN
   Future<bool> isLoggedIn() async {
-    return await _storage.getLogin();
+    return await StorageService.getLogin();
   }
 }
