@@ -11,14 +11,14 @@ dependencies:
   flutter:
     sdk: flutter
 
-  # UI Icons
   cupertino_icons: ^1.0.8
-
-  # 🔐 login & register lokal
   shared_preferences: ^2.2.2
-
-  # 🌐 API MySQL / backend
   http: ^1.2.0
+  sqflite: ^2.3.0
+  path: ^1.8.3
+  provider: ^6.1.1
+  intl: ^0.19.0
+  supabase_flutter: ^2.12.4
 
 dev_dependencies:
   flutter_test:
@@ -27,7 +27,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-
-  # Assets
   assets:
     - assets/bg.jpg

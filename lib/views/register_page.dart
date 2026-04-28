@@ -38,7 +38,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
     try {
       print("Mencoba register: ${userC.text}");
-      bool res = await api.register(userC.text, passC.text);
+      bool res = (await api.register(userC.text, passC.text)) as bool;
       print("Hasil register: $res");
 
       if (res) {

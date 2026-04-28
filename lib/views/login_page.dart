@@ -14,6 +14,7 @@ class _LoginPageState extends State<LoginPage> {
   final userC = TextEditingController();
   final passC = TextEditingController();
   final api = ApiService();
+  bool isLoading = false;
 
   void login() async {
     if (userC.text.isEmpty || passC.text.isEmpty) {
@@ -23,23 +24,51 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
 
-    bool res = await api.login(userC.text, passC.text);
+    setState(() {
+      isLoading = true;
+    });
 
-    if (res) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const DashboardPage()),
-      );
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Akun tidak ditemukan! Register dulu")),
-      );
+    try {
+      bool res = (await api.login(userC.text, passC.text)) as bool;
+
+      if (res) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(const SnackBar(content: Text("Login berhasil!")));
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const DashboardPage()),
+          );
+        }
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text("Akun tidak ditemukan! Register dulu"),
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error: $e")));
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // HAPUS appBar di sini!
       body: Stack(
         children: [
           // 🌄 BACKGROUND IMAGE
@@ -70,7 +99,6 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
               ),
-
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -79,14 +107,11 @@ class _LoginPageState extends State<LoginPage> {
                     size: 50,
                     color: Color(0xFFF8BBD0),
                   ),
-
                   const SizedBox(height: 10),
-
                   const Text(
                     "Login Tiket Pesawat",
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
-
                   const SizedBox(height: 20),
 
                   // USERNAME
@@ -102,7 +127,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 12),
 
                   // PASSWORD
@@ -119,7 +143,6 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 20),
 
                   // BUTTON LOGIN
@@ -127,20 +150,30 @@ class _LoginPageState extends State<LoginPage> {
                     width: double.infinity,
                     height: 45,
                     child: ElevatedButton(
-                      onPressed: login,
+                      onPressed: isLoading ? null : login,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFF8BBD0),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
-                      child: const Text(
-                        "LOGIN",
-                        style: TextStyle(color: Colors.white),
-                      ),
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 20,
+                              width: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  Colors.white,
+                                ),
+                              ),
+                            )
+                          : const Text(
+                              "LOGIN",
+                              style: TextStyle(color: Colors.white),
+                            ),
                     ),
                   ),
-
                   const SizedBox(height: 10),
 
                   // 🔗 KE REGISTER
@@ -160,8 +193,22 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
+
+          // Loading overlay
+          if (isLoading)
+            Container(
+              color: Colors.black.withOpacity(0.3),
+              child: const Center(child: CircularProgressIndicator()),
+            ),
         ],
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    userC.dispose();
+    passC.dispose();
+    super.dispose();
   }
 }
